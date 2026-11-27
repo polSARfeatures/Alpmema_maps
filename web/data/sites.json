@@ -1,0 +1,206 @@
+{
+ "countries": {
+  "Armenia": [
+   {
+    "id": "site_1",
+    "geojson": "Armenia/site_1.geojson",
+    "csv": "Armenia/site_1_NDVI.csv",
+    "bbox": [
+     44.681487,
+     40.714358,
+     44.765592,
+     40.764964
+    ],
+    "n_polygons": 736,
+    "ranges": {
+     "integral": [
+      0.0,
+      860.0
+     ],
+     "bio_ratio": [
+      0.9273,
+      0.997
+     ]
+    }
+   },
+   {
+    "id": "site_2_3",
+    "geojson": "Armenia/site_2_3.geojson",
+    "csv": "Armenia/site_2_3_NDVI.csv",
+    "bbox": [
+     44.616518,
+     40.666437,
+     44.681636,
+     40.71357
+    ],
+    "n_polygons": 578,
+    "ranges": {
+     "integral": [
+      0.0,
+      306.3
+     ],
+     "bio_ratio": [
+      0.9213,
+      0.9989
+     ]
+    }
+   },
+   {
+    "id": "site_4",
+    "geojson": "Armenia/site_4.geojson",
+    "csv": "Armenia/site_4_NDVI.csv",
+    "bbox": [
+     44.860087,
+     40.647677,
+     44.913182,
+     40.685057
+    ],
+    "n_polygons": 383,
+    "ranges": {
+     "integral": [
+      0.0,
+      1355.2
+     ],
+     "bio_ratio": [
+      0.8686,
+      0.9965
+     ]
+    }
+   },
+   {
+    "id": "site_5",
+    "geojson": "Armenia/site_5.geojson",
+    "csv": "Armenia/site_5_NDVI.csv",
+    "bbox": [
+     44.941192,
+     40.55398,
+     45.004123,
+     40.596877
+    ],
+    "n_polygons": 395,
+    "ranges": {
+     "integral": [
+      0.0,
+      1283.08
+     ],
+     "bio_ratio": [
+      0.862,
+      0.9835
+     ]
+    }
+   },
+   {
+    "id": "sites_3_4",
+    "geojson": "Armenia/sites_3_4.geojson",
+    "csv": "Armenia/sites_3_4_NDVI.csv",
+    "bbox": [
+     44.114348,
+     40.57118,
+     44.207168,
+     40.645021
+    ],
+    "n_polygons": 1393,
+    "ranges": {
+     "integral": [
+      0.0,
+      1362.48
+     ],
+     "bio_ratio": [
+      0.8248,
+      0.9926
+     ]
+    }
+   }
+  ],
+  "Austria": [
+   {
+    "id": "AUT_1",
+    "geojson": "Austria/AUT_1.geojson",
+    "csv": "Austria/AUT_1_NDVI.csv",
+    "bbox": [
+     10.536973,
+     47.266222,
+     10.658541,
+     47.332442
+    ],
+    "n_polygons": 1032,
+    "ranges": {
+     "integral": [
+      0.0,
+      758.42
+     ],
+     "bio_ratio": [
+      0.9357,
+      0.9993
+     ]
+    }
+   },
+   {
+    "id": "AUT_2",
+    "geojson": "Austria/AUT_2.geojson",
+    "csv": "Austria/AUT_2_NDVI.csv",
+    "bbox": [
+     14.235001,
+     46.943869,
+     14.396633,
+     47.03475
+    ],
+    "n_polygons": 1231,
+    "ranges": {
+     "integral": [
+      0.0,
+      1719.0
+     ],
+     "bio_ratio": [
+      0.8807,
+      0.9907
+     ]
+    }
+   },
+   {
+    "id": "AUT_3",
+    "geojson": "Austria/AUT_3.geojson",
+    "csv": "Austria/AUT_3_NDVI.csv",
+    "bbox": [
+     10.43127,
+     47.434009,
+     10.64003,
+     47.555824
+    ],
+    "n_polygons": 3111,
+    "ranges": {
+     "integral": [
+      0.0,
+      1275.8
+     ],
+     "bio_ratio": [
+      0.914,
+      0.9986
+     ]
+    }
+   },
+   {
+    "id": "AUT_4",
+    "geojson": "Austria/AUT_4.geojson",
+    "csv": "Austria/AUT_4_NDVI.csv",
+    "bbox": [
+     13.551096,
+     46.766245,
+     13.973311,
+     47.00484
+    ],
+    "n_polygons": 13323,
+    "ranges": {
+     "integral": [
+      0.0,
+      1217.56
+     ],
+     "bio_ratio": [
+      0.914,
+      0.9983
+     ]
+    }
+   }
+  ]
+ }
+}

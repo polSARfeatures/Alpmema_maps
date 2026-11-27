@@ -1,0 +1,87 @@
+/*
+  style.css — how the page looks: sizes, colours, positions.
+  The page is a row: the side panel on the left, the map filling the rest.
+  Boxes (controls, legend, chart) float on top of the map.
+*/
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  color: #222;
+}
+
+body { display: flex; }
+
+/* ---- Side panel ---------------------------------------------------------- */
+#panel {
+  width: 360px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  padding: 16px 20px;
+  background: #fafaf7;
+  border-right: 1px solid #ddd;
+  line-height: 1.5;
+  transition: width 0.2s, padding 0.2s;
+}
+#panel.collapsed { width: 0; padding: 0; overflow: hidden; }
+#panel h1 { font-size: 1.4em; margin-top: 0; }
+#panel h2 { font-size: 1.1em; margin-top: 1.4em; }
+
+#panel-toggle {
+  position: absolute;
+  top: 50%;
+  left: 360px;
+  z-index: 10;
+  transform: translate(-50%, -50%);
+  width: 22px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: white;
+  cursor: pointer;
+  transition: left 0.2s;
+}
+#panel.collapsed + #panel-toggle { left: 11px; }
+
+/* ---- Map and floating boxes ---------------------------------------------- */
+#main { position: relative; flex: 1; }
+#map { position: absolute; inset: 0; }
+
+.box {
+  position: absolute;
+  z-index: 5;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 6px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  padding: 10px 12px;
+}
+.hidden { display: none; }
+
+#controls { top: 10px; right: 10px; display: flex; flex-direction: column; gap: 6px; }
+#controls label { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+#controls select { width: 190px; }
+
+/* ---- Legend -------------------------------------------------------------- */
+#legend { bottom: 30px; left: 10px; min-width: 180px; }
+#legend .legend-title { font-weight: 600; margin-bottom: 6px; }
+#legend .legend-item { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+#legend .swatch { width: 18px; height: 14px; border: 1px solid #666; }
+#legend .legend-bar { height: 14px; border: 1px solid #666; margin: 4px 0; }
+#legend .range-row { display: flex; justify-content: space-between; gap: 6px; align-items: center; }
+#legend input { width: 70px; }
+#legend input.invalid { border: 2px solid #d33; background: #fee; }
+
+/* ---- Chart panel ---------------------------------------------------------- */
+#chart-panel { left: 10px; right: 10px; bottom: 30px; height: 320px; padding: 6px; }
+#chart { width: 100%; height: 100%; }
+#chart-close { position: absolute; top: 4px; right: 6px; z-index: 2; border: none; background: none; font-size: 16px; cursor: pointer; }
+#chart-msg { padding: 10px; color: #555; }
+#chart-msg:empty { display: none; }
+
+/* When the chart is open, lift the legend above it. */
+#main:has(#chart-panel:not(.hidden)) #legend { bottom: 360px; }

@@ -1,0 +1,5 @@
+geopandas
+pyarrow
+cmcrameri
+pytest
+playwright
