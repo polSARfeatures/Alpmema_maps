@@ -392,3 +392,17 @@ def test_hover_label_shows_and_hides(page):
     box = page.locator("#map canvas").bounding_box()
     page.mouse.move(box["x"] + box["width"] - 5, box["y"] + box["height"] - 5)  # empty corner
     page.wait_for_function("!document.querySelector('.hover-label')")
+
+
+# --- Cache busting -------------------------------------------------------------
+
+def test_own_files_have_version_tag():
+    """Browsers cache app.js/style.css/colormaps.js. After an update, a stale
+    cached app.js with a new index.html broke the page (empty dropdowns). Each
+    of our own files is therefore loaded with the same ?v=<version> tag."""
+    import re
+    html = (ROOT / "index.html").read_text()
+    refs = re.findall(r'(?:src|href)="((?:app|colormaps|style)\.(?:js|css)[^"]*)"', html)
+    assert sorted(r.split("?")[0] for r in refs) == ["app.js", "colormaps.js", "style.css"]
+    versions = {r.split("?v=")[1] if "?v=" in r else None for r in refs}
+    assert len(versions) == 1 and None not in versions

@@ -54,6 +54,13 @@ the work.
 3. Run `python prepare_data.py`. It prints one line per site.
 4. Commit and push. GitHub Pages updates within a minute or two.
 
+**After changing `app.js`, `style.css` or `colormaps.js`**, also change the
+`?v=...` tag after those three file names in `index.html` (for example to
+today's date). Browsers keep old copies of these files for a while; the tag
+makes them fetch the new ones. Without it, a visitor can get a new
+`index.html` with an old `app.js`, and the page breaks (empty dropdowns).
+If that happens on your own computer, a hard refresh (Ctrl+Shift+R) fixes it.
+
 Settings at the top of `prepare_data.py`:
 
 - `SIMPLIFY_M`: simplification tolerance in metres (default 2).
