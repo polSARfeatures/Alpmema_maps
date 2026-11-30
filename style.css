@@ -85,3 +85,12 @@ body { display: flex; }
 
 /* When the chart is open, lift the legend above it. */
 #main:has(#chart-panel:not(.hidden)) #legend { bottom: 360px; }
+
+/* Opacity slider: the slider and its number on one line. */
+#controls .slider { display: flex; align-items: center; gap: 6px; width: 190px; }
+#controls .slider input { flex: 1; }
+#opacity-value { width: 2.5em; text-align: right; }
+
+/* Hover label: a small box that follows the mouse (a MapLibre popup). */
+.hover-label .maplibregl-popup-content { padding: 3px 7px; font-size: 12px; pointer-events: none; }
+.hover-label .maplibregl-popup-tip { display: none; }

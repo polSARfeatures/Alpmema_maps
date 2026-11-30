@@ -26,6 +26,9 @@ const state = {
   featuresById: {},     // pol_id -> properties (quick lookup on click)
   ts: null,             // parsed NDVI csv: {dates: [...], series: {pol_id: [...]}}
   colorBy: "count",     // which attribute colours the polygons
+  cmap: COLORMAPS.default, // which colour map (see colormaps.js)
+  countMax: 0,          // highest "count" in the loaded site
+  opacity: 80,          // fill opacity in percent (0 = transparent)
   ranges: {},           // current colour-scale range per continuous attribute
   selected: null,       // pol_id of the clicked polygon
   loadToken: 0,         // increases on each site load; lets us ignore stale loads
@@ -136,32 +139,50 @@ function addPolygonLayers() {
 //      -> look at the "count" property; 0 gets #aaa, 1 gets #bbb, else #999
 //   ["interpolate", ["linear"], ["get","integral"], 0, "#aaa", 100, "#bbb"]
 //      -> blend smoothly from #aaa at 0 to #bbb at 100
-// The colours come from colormaps.js (generated from cmcrameri).
+// The colours come from colormaps.js (generated from cmcrameri): each colour
+// map is a list of 11 colours from "low" to "high".
 // ---------------------------------------------------------------------------
 const OTHER_COLOR = "#999999"; // for unexpected values
 const CONTINUOUS = ["integral", "bio_ratio"];
 const TITLES = {
   count: "Number of management events",
   integral: "Integral",
-  Pred_class: "Predicted class",
+  activity: "Management activity",
   bio_ratio: "Biomass ratio (reversed scale)",
 };
 
 // bio_ratio goes DOWN when management goes up, so its scale is flipped:
 // "more management" gets the same colour end as a high integral.
 function continuousColors(attr) {
-  return attr === "bio_ratio" ? [...COLORMAPS.navia].reverse() : COLORMAPS.navia;
+  return attr === "bio_ratio" ? [...stops()].reverse() : stops();
+}
+
+// The 11 colours of the selected colour map.
+function stops() {
+  return COLORMAPS.maps[state.cmap];
+}
+
+// n colours spread evenly over the colour map, from its first to its last.
+function categoryColors(n) {
+  if (n === 1) return [stops()[0]];
+  return Array.from({ length: n }, (_, i) => stops()[Math.round((i * 10) / (n - 1))]);
+}
+
+// Categories of a categorized attribute: [value, label, colour] triples.
+//   count:    0 .. the highest count in this site (so the scale fits the site)
+//   activity: ordered from least to most intense management
+function categories(attr) {
+  const values = attr === "count"
+    ? Array.from({ length: state.countMax + 1 }, (_, i) => i)
+    : COLORMAPS.activity_order;
+  const colors = categoryColors(values.length);
+  return values.map((v, i) => [v, String(v), colors[i]]);
 }
 
 function fillColorExpression(attr, range) {
-  if (attr === "count") {
-    const expr = ["match", ["get", "count"]];
-    COLORMAPS.count.forEach((color, value) => expr.push(value, color));
-    return [...expr, OTHER_COLOR];
-  }
-  if (attr === "Pred_class") {
-    const expr = ["match", ["get", "Pred_class"]];
-    for (const [cls, color] of Object.entries(COLORMAPS.pred_class)) expr.push(cls, color);
+  if (!CONTINUOUS.includes(attr)) {
+    const expr = ["match", ["get", attr]];
+    for (const [value, , color] of categories(attr)) expr.push(value, color);
     return [...expr, OTHER_COLOR];
   }
   // Continuous: spread the colour stops evenly between min and max.
@@ -193,6 +214,12 @@ function setRange(attr, min, max) {
   return true;
 }
 
+function setColormap(name) {
+  state.cmap = name;
+  document.getElementById("colormap").value = name;
+  applyColors(); // ranges are kept
+}
+
 function siteEntry() {
   return findSite(state.siteId).entry;
 }
@@ -203,6 +230,40 @@ function resetRange(attr) {
 }
 
 document.getElementById("colorby").addEventListener("change", (e) => setColorBy(e.target.value));
+document.getElementById("colormap").addEventListener("change", (e) => setColormap(e.target.value));
+
+// ---------------------------------------------------------------------------
+// Opacity slider: only the fill fades; outlines stay, so fields can still
+// be found and clicked at 0.
+// ---------------------------------------------------------------------------
+function setOpacity(percent) {
+  state.opacity = percent;
+  map.setPaintProperty("polygons-fill", "fill-opacity", percent / 100);
+  document.getElementById("opacity").value = percent;
+  document.getElementById("opacity-value").textContent = percent;
+}
+document.getElementById("opacity").addEventListener("input", (e) => setOpacity(Number(e.target.value)));
+
+// ---------------------------------------------------------------------------
+// Hover label: shows the value of the current colour-by attribute next to
+// the mouse. A MapLibre "Popup" is a small HTML box pinned to a map position.
+// ---------------------------------------------------------------------------
+const DECIMALS = { integral: 1, bio_ratio: 4 };
+
+function hoverText(props, attr) {
+  const value = props[attr];
+  let shown;
+  if (value === null || value === undefined) shown = "no data";
+  else if (attr in DECIMALS) shown = value.toFixed(DECIMALS[attr]);
+  else shown = value;
+  return `${props.pol_id} · ${attr} ${shown}`;
+}
+
+const hoverLabel = new maplibregl.Popup({ closeButton: false, closeOnClick: false, className: "hover-label", offset: 12, maxWidth: "none" });
+map.on("mousemove", "polygons-fill", (e) => {
+  hoverLabel.setLngLat(e.lngLat).setText(hoverText(e.features[0].properties, state.colorBy)).addTo(map);
+});
+map.on("mouseleave", "polygons-fill", () => hoverLabel.remove());
 
 // ---------------------------------------------------------------------------
 // Legend: a list of swatches for categories, or a colour bar with editable
@@ -214,10 +275,7 @@ function drawLegend() {
   legend.innerHTML = `<div class="legend-title">${TITLES[attr]}</div>`;
 
   if (!CONTINUOUS.includes(attr)) {
-    const items = attr === "count"
-      ? COLORMAPS.count.map((color, value) => [String(value), color])
-      : Object.entries(COLORMAPS.pred_class);
-    for (const [label, color] of items) {
+    for (const [, label, color] of categories(attr)) {
       legend.insertAdjacentHTML("beforeend",
         `<div class="legend-item"><span class="swatch" style="background:${color}"></span>${label}</div>`);
     }
@@ -294,8 +352,11 @@ async function selectSite(id) {
   for (const f of geojson.features) state.featuresById[f.properties.pol_id] = f.properties;
   state.ts = parseCsv(csvText);
   state.ranges = structuredClone(entry.ranges); // default colour scales for this site
+  const counts = geojson.features.map((f) => f.properties.count).filter((c) => c !== null);
+  state.countMax = counts.length ? Math.max(...counts) : 0;
   map.getSource("polygons").setData(geojson);
   applyColors();
+  setOpacity(state.opacity);
   map.fitBounds(entry.bbox, { padding: 40, duration: 0 });
 }
 
@@ -330,7 +391,7 @@ function showChart(polId) {
   }));
   const trace = {
     x: state.ts.dates, y: values, type: "scatter", mode: "markers",
-    marker: { color: COLORMAPS.navia[3], size: 7 }, name: "Scaled NDVI",
+    marker: { color: "#2d788c", size: 7 }, name: "Scaled NDVI",
   };
   Plotly.react(chart, [trace], {
     title: { text: `${polId} — ${props.activity} (count ${props.count})`, font: { size: 14 } },
@@ -366,6 +427,8 @@ async function start() {
   ]);
   state.sites = sites;
   addPolygonLayers();
+  fillSelect(document.getElementById("colormap"), Object.keys(COLORMAPS.maps));
+  document.getElementById("colormap").value = state.cmap;
   const countries = Object.keys(sites.countries);
   fillSelect(document.getElementById("country"), countries);
   await selectCountry(countries[0]);
@@ -375,6 +438,7 @@ async function start() {
 // console (and used by the automated tests).
 window.app = {
   map, state, setBasemap, parseCsv, selectCountry, selectSite, showChart, closeChart,
-  fillColorExpression, setColorBy, setRange, resetRange,
+  fillColorExpression, setColorBy, setRange, resetRange, setColormap, stops,
+  setOpacity, hoverText,
 };
 window.app.ready = start();

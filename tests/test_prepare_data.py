@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 from shapely.geometry import box
 
-from prepare_data import build_all, site_id_from_path, write_colormaps
+from prepare_data import SEQUENTIAL_MAPS, build_all, site_id_from_path, write_colormaps
 
 
 @pytest.fixture
@@ -70,7 +70,7 @@ def test_drops_insufficient(tiny_data):
 def test_properties_exact(tiny_data):
     feats = by_id(tiny_data["geojson"])
     for f in feats.values():
-        assert set(f["properties"]) == {"pol_id", "count", "integral", "bio_ratio", "Pred_class", "activity", "date"}
+        assert set(f["properties"]) == {"pol_id", "count", "integral", "bio_ratio", "activity", "date"}
     p1 = feats["T_1_1"]["properties"]
     assert p1["date"] == ["2023-07-09", "2023-08-01"]
     assert p1["count"] == 2 and isinstance(p1["count"], int)
@@ -120,7 +120,12 @@ def test_colormaps(tmp_path):
     text = p.read_text()
     assert text.startswith("const COLORMAPS =")
     cm = json.loads(text[len("const COLORMAPS ="):text.index(";")])
-    assert len(cm["navia"]) == 11 and len(cm["count"]) == 6
-    assert cm["pred_class"] == {"Managed Simple_grassland": "#f19d6b", "Managed Complex_grassland": "#226061"}
-    hexes = cm["navia"] + cm["count"] + list(cm["pred_class"].values())
-    assert all(re.fullmatch(r"#[0-9a-f]{6}", h) for h in hexes)
+    assert list(cm["maps"]) == SEQUENTIAL_MAPS
+    assert SEQUENTIAL_MAPS == ["acton", "bamako", "batlow", "batlowK", "batlowW", "bilbao", "buda", "davos",
+                               "devon", "glasgow", "grayC", "hawaii", "imola", "lajolla", "lapaz", "lipari",
+                               "navia", "nuuk", "oslo", "tokyo", "turku"]
+    assert cm["default"] == "lipari"
+    assert cm["activity_order"] == ["No activity", "Diffuse management", "Intense management"]
+    for stops in cm["maps"].values():
+        assert len(stops) == 11
+        assert all(re.fullmatch(r"#[0-9a-f]{6}", h) for h in stops)

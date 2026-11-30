@@ -22,11 +22,11 @@ detected management dates.
 
 - **count**: number of detected management events.
 - **integral**: … (higher = more intense management).
-- **Pred_class**: predicted grassland class.
+- **activity**: detected management activity (no activity → diffuse → intense).
 - **bio_ratio**: … (lower = more intense management, so its colour scale is reversed).
 
-Colour maps: *navia* and *batlowS* from Fabio Crameri's
-[Scientific colour maps](https://www.fabiocrameri.ch/colourmaps/).
+Colour maps: Fabio Crameri's
+[Scientific colour maps](https://www.fabiocrameri.ch/colourmaps/) — pick one in the "Colour map" menu.
 
 ## Contact
 

@@ -40,15 +40,19 @@
         <select id="colorby">
           <option value="count">Number of events (count)</option>
           <option value="integral">Integral</option>
-          <option value="Pred_class">Predicted class</option>
+          <option value="activity">Management activity</option>
           <option value="bio_ratio">Biomass ratio (bio_ratio)</option>
         </select>
       </label>
+      <label>Colour map <select id="colormap"></select></label>
       <label>Background
         <select id="basemap">
           <option value="map">Map</option>
           <option value="satellite">Satellite</option>
         </select>
+      </label>
+      <label>Opacity
+        <span class="slider"><input id="opacity" type="range" min="0" max="100" value="80"> <span id="opacity-value">80</span></span>
       </label>
     </div>
 

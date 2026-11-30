@@ -21,7 +21,7 @@ the work.
 | `index.html` | The page layout: side panel, map, controls, legend, chart box | Says *what* is on the page. |
 | `style.css` | Sizes, colours, positions | Says how it *looks*. |
 | `app.js` | All behaviour: map, dropdowns, colours, legend, chart | Says what it *does*. Read it top to bottom; each section is commented. |
-| `colormaps.js` | cmcrameri colours as hex codes (generated) | So the website needs no Python. |
+| `colormaps.js` | cmcrameri colour maps as hex codes, 11 colours each (generated) | So the website needs no Python. |
 | `about.md` | The text in the left panel | Edit this to write your explanations (plain Markdown). |
 | `.nojekyll` | Empty file | Tells GitHub Pages to serve the files as they are. |
 | `tests/` | Automated checks for the script and the page | Catch mistakes when you change things. |
@@ -57,9 +57,9 @@ the work.
 Settings at the top of `prepare_data.py`:
 
 - `SIMPLIFY_M`: simplification tolerance in metres (default 2).
-- `NAVIA_RANGE` and `PRED_CLASS_COLOURS`: colour choices. To try another
-  cmcrameri map, change `cm.navia` in `write_colormaps()` (e.g. to
-  `cm.bamako`) and re-run the script.
+- `SEQUENTIAL_MAPS`, `DEFAULT_MAP`, `CMAP_RANGE`: which cmcrameri colour maps
+  the page's "Colour map" menu offers, which one it starts with, and how much
+  of each map's ends is trimmed. Re-run the script after changing them.
 
 ## Previewing on your computer
 
@@ -90,5 +90,5 @@ python -m pytest
 ## Credits
 
 Colour maps: Crameri, F. (2018). *Scientific colour maps*.
-https://www.fabiocrameri.ch/colourmaps/ (navia, batlowS). Basemaps ©
+https://www.fabiocrameri.ch/colourmaps/. Basemaps ©
 OpenStreetMap contributors and © Esri.

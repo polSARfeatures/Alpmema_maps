@@ -104,18 +104,21 @@ def legend_labels(page):
 
 def test_default_count(page):
     assert fill_color(page)[0] == "match"
-    assert legend_labels(page) == ["0", "1", "2", "3", "4", "5"]
+    assert legend_labels(page) == ["0", "1", "2"]  # first site (site_1) has max count 2
 
 
-def test_pred_class_legend(page):
-    page.select_option("#colorby", "Pred_class")
-    assert legend_labels(page) == ["Managed Simple_grassland", "Managed Complex_grassland"]
-    assert fill_color(page)[0] == "match"
+def test_activity_legend(page):
+    page.select_option("#colorby", "activity")
+    assert legend_labels(page) == ["No activity", "Diffuse management", "Intense management"]
+    expr = fill_color(page)
+    assert expr[0] == "match" and expr[1] == ["get", "activity"]
+    stops = page.evaluate("app.stops()")
+    assert expr[2:8] == ["No activity", stops[0], "Diffuse management", stops[5], "Intense management", stops[10]]
 
 
 def test_integral_expression(page):
     expr = page.evaluate("app.fillColorExpression('integral', [0, 100])")[3]
-    navia = page.evaluate("COLORMAPS.navia")
+    navia = page.evaluate("app.stops()")
     assert expr[:5] == ["interpolate", ["linear"], ["get", "integral"], 0, navia[0]]
     assert expr[-2:] == [100, navia[10]]
     assert len(expr) == 3 + 2 * 11
@@ -123,7 +126,7 @@ def test_integral_expression(page):
 
 def test_bio_ratio_reversed(page):
     expr = page.evaluate("app.fillColorExpression('bio_ratio', [0.9, 1])")[3]
-    navia = page.evaluate("COLORMAPS.navia")
+    navia = page.evaluate("app.stops()")
     assert expr[4] == navia[10] and expr[-1] == navia[0]
 
 
@@ -282,3 +285,126 @@ def test_esri_attribution(page):
     attribution = page.evaluate("app.map.getStyle().sources.sat.attribution")
     assert "Powered by Esri" in attribution
     assert "Maxar, Earthstar Geographics, and the GIS User Community" in attribution
+
+
+# --- Tweaks: colour maps, per-site count, activity ---------------------------
+
+def wait_site(page, site_id, n):
+    page.wait_for_function(f"app.state.siteId === '{site_id}' && app.state.geojson && app.state.geojson.features.length === {n}", timeout=60000)
+
+
+def test_count_legend_per_site(page):
+    page.evaluate("app.selectSite('site_4')")
+    wait_site(page, "site_4", 383)
+    assert legend_labels(page) == ["0", "1", "2"]
+    expr = fill_color(page)
+    assert expr[-2] == page.evaluate("app.stops()[10]")  # highest count gets the strongest colour
+
+
+def test_count_legend_aut4(page):
+    page.select_option("#country", "Austria")
+    page.evaluate("app.selectSite('AUT_2')")
+    wait_site(page, "AUT_2", 1231)
+    assert legend_labels(page) == ["0", "1", "2", "3", "4"]
+
+
+def test_count_all_zero(page):
+    page.evaluate("app.state.countMax = 0; app.setColorBy('count')")
+    assert legend_labels(page) == ["0"]
+    assert fill_color(page)[2:4] == [0, page.evaluate("app.stops()[0]")]
+    assert page.console_errors == []
+
+
+def test_colormap_options(page):
+    assert option_values(page, "#colormap") == page.evaluate("Object.keys(COLORMAPS.maps)")
+    assert page.input_value("#colormap") == "lipari"
+    assert page.evaluate("app.state.cmap") == "lipari"
+
+
+def test_colormap_switch(page):
+    page.evaluate("app.setColorBy('integral')")
+    page.evaluate("app.setRange('integral', 10, 20)")
+    page.select_option("#colormap", "batlow")
+    interp = fill_color(page)[3]
+    assert interp[4::2] == page.evaluate("COLORMAPS.maps.batlow")
+    assert page.evaluate("app.state.ranges.integral") == [10, 20]
+
+
+def test_colormap_kept_across_sites(page):
+    page.evaluate("app.setColormap('buda')")
+    page.evaluate("app.selectSite('site_5')")
+    wait_site(page, "site_5", 395)
+    assert page.evaluate("app.state.cmap") == "buda"
+    assert page.input_value("#colormap") == "buda"
+    assert fill_color(page)[2:4] == [0, page.evaluate("COLORMAPS.maps.buda[0]")]
+
+
+# --- Tweaks: opacity slider, hover label ---------------------------------------
+
+def find_field_pixel(page):
+    """Screen position (relative to the page) of some visible field."""
+    page.wait_for_function("app.map.loaded()")
+    hit = page.evaluate("""() => {
+        const c = app.map.getCanvas();
+        for (let y = 200; y < c.clientHeight - 60; y += 15)
+            for (let x = 60; x < c.clientWidth - 260; x += 15) {
+                const f = app.map.queryRenderedFeatures([x, y], {layers: ['polygons-fill']});
+                if (f.length) return {x, y, id: f[0].properties.pol_id};
+            }
+        return null;
+    }""")
+    box = page.locator("#map canvas").bounding_box()
+    return box["x"] + hit["x"], box["y"] + hit["y"], hit["id"]
+
+
+def fill_opacity(page):
+    return page.evaluate("app.map.getPaintProperty('polygons-fill', 'fill-opacity')")
+
+
+def test_opacity_slider(page):
+    assert fill_opacity(page) == 0.8
+    page.fill("#opacity", "30")
+    page.dispatch_event("#opacity", "input")
+    assert fill_opacity(page) == 0.3
+    assert page.inner_text("#opacity-value") == "30"
+
+
+def test_opacity_kept_across_sites(page):
+    page.evaluate("app.setOpacity(40)")
+    page.evaluate("app.selectSite('site_5')")
+    wait_site(page, "site_5", 395)
+    assert fill_opacity(page) == 0.4
+
+
+def test_opacity_zero_still_clickable(page):
+    load_site_4(page)
+    x, y, pid = find_field_pixel(page)
+    page.evaluate("app.setOpacity(0)")
+    page.mouse.click(x, y)
+    page.wait_for_function("!document.getElementById('chart-panel').classList.contains('hidden')")
+    assert page.evaluate("app.state.selected") == pid
+
+
+def test_hover_text(page):
+    ht = lambda props, attr: page.evaluate("([p, a]) => app.hoverText(p, a)", [props, attr])
+    assert ht({"pol_id": "A_1", "integral": 123.456}, "integral") == "A_1 · integral 123.5"
+    assert ht({"pol_id": "A_1", "bio_ratio": 0.91234}, "bio_ratio") == "A_1 · bio_ratio 0.9123"
+    assert ht({"pol_id": "A_1", "count": 2}, "count") == "A_1 · count 2"
+    assert ht({"pol_id": "A_1", "activity": "No activity"}, "activity") == "A_1 · activity No activity"
+    assert ht({"pol_id": "A_1", "integral": None}, "integral") == "A_1 · integral no data"
+
+
+def test_hover_label_shows_and_hides(page):
+    load_site_4(page)
+    page.evaluate("app.setColorBy('integral')")
+    x, y, pid = find_field_pixel(page)
+    page.mouse.move(x, y)
+    label = page.locator(".hover-label")
+    label.wait_for(state="visible")
+    assert label.inner_text().startswith(f"{pid} · integral ")
+    page.evaluate("app.setColorBy('activity')")
+    page.mouse.move(x + 1, y)
+    page.wait_for_function(f"document.querySelector('.hover-label').innerText.startsWith('{pid} · activity ')")
+    box = page.locator("#map canvas").bounding_box()
+    page.mouse.move(box["x"] + box["width"] - 5, box["y"] + box["height"] - 5)  # empty corner
+    page.wait_for_function("!document.querySelector('.hover-label')")

@@ -31,16 +31,23 @@ from matplotlib.colors import to_hex
 
 # --- Settings you may want to change -------------------------------------
 SIMPLIFY_M = 2  # simplification tolerance in metres (1–2 m keeps shapes faithful)
-KEEP = ["count", "integral", "bio_ratio", "Pred_class", "activity", "date"]
+KEEP = ["count", "integral", "bio_ratio", "activity", "date"]
 SUFFIX = "_management_activities.parquet"
 
-# Colour maps. navia's first ~10% is almost black (invisible on satellite
-# imagery), so we sample it from 0.1 to 1.0.
-NAVIA_RANGE = (0.1, 1.0)
-PRED_CLASS_COLOURS = {
-    "Managed Simple_grassland": to_hex(cm.batlowS.colors[4]),   # orange
-    "Managed Complex_grassland": to_hex(cm.batlowS.colors[3]),  # teal
-}
+# Colour maps offered in the website's "Colour map" menu: all cmcrameri
+# *sequential* maps (low -> high). Diverging and cyclic maps are left out:
+# they suggest a midpoint or a wrap-around our data doesn't have.
+SEQUENTIAL_MAPS = [
+    "acton", "bamako", "batlow", "batlowK", "batlowW", "bilbao", "buda", "davos",
+    "devon", "glasgow", "grayC", "hawaii", "imola", "lajolla", "lapaz", "lipari",
+    "navia", "nuuk", "oslo", "tokyo", "turku",
+]
+DEFAULT_MAP = "lipari"
+# The extreme 5% at each end is trimmed: near-black vanishes on satellite
+# imagery, near-white on the street map.
+CMAP_RANGE = (0.05, 0.95)
+# Management activity, from least to most intense (sets the colour order).
+ACTIVITY_ORDER = ["No activity", "Diffuse management", "Intense management"]
 
 
 def site_id_from_path(parquet_path: Path) -> str:
@@ -70,7 +77,6 @@ def _feature(pol_id, row) -> dict:
             "count": int(count) if count is not None else None,
             "integral": _clean(row["integral"], 1),
             "bio_ratio": _clean(row["bio_ratio"], 4),
-            "Pred_class": row["Pred_class"],
             "activity": row["activity"],
             "date": [str(d) for d in dates] if dates is not None else [],
         },
@@ -136,11 +142,12 @@ def build_all(data_dir: Path, out_dir: Path) -> dict:
 
 
 def write_colormaps(path: Path) -> None:
-    lo, hi = NAVIA_RANGE
+    lo, hi = CMAP_RANGE
+    positions = np.linspace(lo, hi, 11)  # 11 colour stops per map
     colours = {
-        "navia": [to_hex(cm.navia(x)) for x in np.linspace(lo, hi, 11)],  # continuous scales
-        "count": [to_hex(cm.navia(x)) for x in np.linspace(lo, hi, 6)],  # count = 0..5
-        "pred_class": PRED_CLASS_COLOURS,
+        "default": DEFAULT_MAP,
+        "activity_order": ACTIVITY_ORDER,
+        "maps": {name: [to_hex(getattr(cm, name)(x)) for x in positions] for name in SEQUENTIAL_MAPS},
     }
     Path(path).write_text(
         "const COLORMAPS = " + json.dumps(colours, indent=1) + ";\n"
