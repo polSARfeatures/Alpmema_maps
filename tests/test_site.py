@@ -112,7 +112,7 @@ def test_activity_legend(page):
     assert legend_labels(page) == ["No activity", "Diffuse management", "Intense management"]
     expr = fill_color(page)
     assert expr[0] == "match" and expr[1] == ["get", "activity"]
-    stops = page.evaluate("app.stops()")
+    stops = page.evaluate("COLORMAPS.maps.navia")  # activity uses navia
     assert expr[2:8] == ["No activity", stops[0], "Diffuse management", stops[5], "Intense management", stops[10]]
 
 
@@ -315,28 +315,12 @@ def test_count_all_zero(page):
     assert page.console_errors == []
 
 
-def test_colormap_options(page):
-    assert option_values(page, "#colormap") == page.evaluate("Object.keys(COLORMAPS.maps)")
-    assert page.input_value("#colormap") == "lipari"
-    assert page.evaluate("app.state.cmap") == "lipari"
-
-
-def test_colormap_switch(page):
+def test_lipari_is_main_map(page):
+    assert page.query_selector("#colormap") is None  # no colour-map menu any more
+    assert page.evaluate("app.stops()") == page.evaluate("COLORMAPS.maps.lipari")
     page.evaluate("app.setColorBy('integral')")
-    page.evaluate("app.setRange('integral', 10, 20)")
-    page.select_option("#colormap", "batlow")
-    interp = fill_color(page)[3]
-    assert interp[4::2] == page.evaluate("COLORMAPS.maps.batlow")
-    assert page.evaluate("app.state.ranges.integral") == [10, 20]
-
-
-def test_colormap_kept_across_sites(page):
-    page.evaluate("app.setColormap('buda')")
-    page.evaluate("app.selectSite('site_5')")
-    wait_site(page, "site_5", 395)
-    assert page.evaluate("app.state.cmap") == "buda"
-    assert page.input_value("#colormap") == "buda"
-    assert fill_color(page)[2:4] == [0, page.evaluate("COLORMAPS.maps.buda[0]")]
+    assert fill_color(page)[3][4::2] == page.evaluate("COLORMAPS.maps.lipari")
+    assert page.evaluate("app.fillColorExpression('count', null)")[3] == page.evaluate("COLORMAPS.maps.lipari[0]")
 
 
 # --- Tweaks: opacity slider, hover label ---------------------------------------

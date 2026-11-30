@@ -26,7 +26,6 @@ const state = {
   featuresById: {},     // pol_id -> properties (quick lookup on click)
   ts: null,             // parsed NDVI csv: {dates: [...], series: {pol_id: [...]}}
   colorBy: "count",     // which attribute colours the polygons
-  cmap: COLORMAPS.default, // which colour map (see colormaps.js)
   countMax: 0,          // highest "count" in the loaded site
   opacity: 80,          // fill opacity in percent (0 = transparent)
   ranges: {},           // current colour-scale range per continuous attribute
@@ -157,25 +156,27 @@ function continuousColors(attr) {
   return attr === "bio_ratio" ? [...stops()].reverse() : stops();
 }
 
-// The 11 colours of the selected colour map.
-function stops() {
-  return COLORMAPS.maps[state.cmap];
+// The 11 colours of a colour map: lipari by default (COLORMAPS.main).
+function stops(name = COLORMAPS.main) {
+  return COLORMAPS.maps[name];
 }
 
-// n colours spread evenly over the colour map, from its first to its last.
-function categoryColors(n) {
-  if (n === 1) return [stops()[0]];
-  return Array.from({ length: n }, (_, i) => stops()[Math.round((i * 10) / (n - 1))]);
+// n colours spread evenly over a colour map, from its first to its last.
+function categoryColors(n, name = COLORMAPS.main) {
+  const colors = stops(name);
+  if (n === 1) return [colors[0]];
+  return Array.from({ length: n }, (_, i) => colors[Math.round((i * 10) / (n - 1))]);
 }
 
 // Categories of a categorized attribute: [value, label, colour] triples.
 //   count:    0 .. the highest count in this site (so the scale fits the site)
-//   activity: ordered from least to most intense management
+//   activity: ordered from least to most intense management, coloured with
+//             its own colour map (navia, COLORMAPS.activity)
 function categories(attr) {
   const values = attr === "count"
     ? Array.from({ length: state.countMax + 1 }, (_, i) => i)
     : COLORMAPS.activity_order;
-  const colors = categoryColors(values.length);
+  const colors = categoryColors(values.length, attr === "activity" ? COLORMAPS.activity : COLORMAPS.main);
   return values.map((v, i) => [v, String(v), colors[i]]);
 }
 
@@ -214,12 +215,6 @@ function setRange(attr, min, max) {
   return true;
 }
 
-function setColormap(name) {
-  state.cmap = name;
-  document.getElementById("colormap").value = name;
-  applyColors(); // ranges are kept
-}
-
 function siteEntry() {
   return findSite(state.siteId).entry;
 }
@@ -230,7 +225,6 @@ function resetRange(attr) {
 }
 
 document.getElementById("colorby").addEventListener("change", (e) => setColorBy(e.target.value));
-document.getElementById("colormap").addEventListener("change", (e) => setColormap(e.target.value));
 
 // ---------------------------------------------------------------------------
 // Opacity slider: only the fill fades; outlines stay, so fields can still
@@ -427,8 +421,6 @@ async function start() {
   ]);
   state.sites = sites;
   addPolygonLayers();
-  fillSelect(document.getElementById("colormap"), Object.keys(COLORMAPS.maps));
-  document.getElementById("colormap").value = state.cmap;
   const countries = Object.keys(sites.countries);
   fillSelect(document.getElementById("country"), countries);
   await selectCountry(countries[0]);
@@ -438,7 +430,7 @@ async function start() {
 // console (and used by the automated tests).
 window.app = {
   map, state, setBasemap, parseCsv, selectCountry, selectSite, showChart, closeChart,
-  fillColorExpression, setColorBy, setRange, resetRange, setColormap, stops,
+  fillColorExpression, setColorBy, setRange, resetRange, stops,
   setOpacity, hoverText,
 };
 window.app.ready = start();

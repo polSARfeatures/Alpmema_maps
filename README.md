@@ -57,9 +57,11 @@ the work.
 Settings at the top of `prepare_data.py`:
 
 - `SIMPLIFY_M`: simplification tolerance in metres (default 2).
-- `SEQUENTIAL_MAPS`, `DEFAULT_MAP`, `CMAP_RANGE`: which cmcrameri colour maps
-  the page's "Colour map" menu offers, which one it starts with, and how much
-  of each map's ends is trimmed. Re-run the script after changing them.
+- `MAIN_MAP` (lipari): colour map for count, integral and bio_ratio.
+- `ACTIVITY_MAP` (navia): colour map for the management activity classes.
+- `CMAP_RANGE`: how much of each colour map's ends is trimmed (near-black and
+  near-white disappear on one background or the other).
+  Re-run the script after changing any of them; any cmcrameri map name works.
 
 ## Previewing on your computer
 

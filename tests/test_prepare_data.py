@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 from shapely.geometry import box
 
-from prepare_data import SEQUENTIAL_MAPS, build_all, site_id_from_path, write_colormaps
+from prepare_data import build_all, site_id_from_path, write_colormaps
 
 
 @pytest.fixture
@@ -120,11 +120,8 @@ def test_colormaps(tmp_path):
     text = p.read_text()
     assert text.startswith("const COLORMAPS =")
     cm = json.loads(text[len("const COLORMAPS ="):text.index(";")])
-    assert list(cm["maps"]) == SEQUENTIAL_MAPS
-    assert SEQUENTIAL_MAPS == ["acton", "bamako", "batlow", "batlowK", "batlowW", "bilbao", "buda", "davos",
-                               "devon", "glasgow", "grayC", "hawaii", "imola", "lajolla", "lapaz", "lipari",
-                               "navia", "nuuk", "oslo", "tokyo", "turku"]
-    assert cm["default"] == "lipari"
+    assert list(cm["maps"]) == ["lipari", "navia"]
+    assert cm["main"] == "lipari" and cm["activity"] == "navia"
     assert cm["activity_order"] == ["No activity", "Diffuse management", "Intense management"]
     for stops in cm["maps"].values():
         assert len(stops) == 11

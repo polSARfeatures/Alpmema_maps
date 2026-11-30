@@ -26,7 +26,8 @@ detected management dates.
 - **bio_ratio**: … (lower = more intense management, so its colour scale is reversed).
 
 Colour maps: Fabio Crameri's
-[Scientific colour maps](https://www.fabiocrameri.ch/colourmaps/) — pick one in the "Colour map" menu.
+[Scientific colour maps](https://www.fabiocrameri.ch/colourmaps/): *lipari* for
+count, integral and bio_ratio; *navia* for management activity.
 
 ## Contact
 

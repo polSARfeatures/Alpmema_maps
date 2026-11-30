@@ -34,15 +34,10 @@ SIMPLIFY_M = 2  # simplification tolerance in metres (1–2 m keeps shapes faith
 KEEP = ["count", "integral", "bio_ratio", "activity", "date"]
 SUFFIX = "_management_activities.parquet"
 
-# Colour maps offered in the website's "Colour map" menu: all cmcrameri
-# *sequential* maps (low -> high). Diverging and cyclic maps are left out:
-# they suggest a midpoint or a wrap-around our data doesn't have.
-SEQUENTIAL_MAPS = [
-    "acton", "bamako", "batlow", "batlowK", "batlowW", "bilbao", "buda", "davos",
-    "devon", "glasgow", "grayC", "hawaii", "imola", "lajolla", "lapaz", "lipari",
-    "navia", "nuuk", "oslo", "tokyo", "turku",
-]
-DEFAULT_MAP = "lipari"
+# Colour maps (from cmcrameri). MAIN_MAP colours count, integral and
+# bio_ratio; ACTIVITY_MAP colours the management activity classes.
+MAIN_MAP = "lipari"
+ACTIVITY_MAP = "navia"
 # The extreme 5% at each end is trimmed: near-black vanishes on satellite
 # imagery, near-white on the street map.
 CMAP_RANGE = (0.05, 0.95)
@@ -145,9 +140,10 @@ def write_colormaps(path: Path) -> None:
     lo, hi = CMAP_RANGE
     positions = np.linspace(lo, hi, 11)  # 11 colour stops per map
     colours = {
-        "default": DEFAULT_MAP,
+        "main": MAIN_MAP,
+        "activity": ACTIVITY_MAP,
         "activity_order": ACTIVITY_ORDER,
-        "maps": {name: [to_hex(getattr(cm, name)(x)) for x in positions] for name in SEQUENTIAL_MAPS},
+        "maps": {name: [to_hex(getattr(cm, name)(x)) for x in positions] for name in [MAIN_MAP, ACTIVITY_MAP]},
     }
     Path(path).write_text(
         "const COLORMAPS = " + json.dumps(colours, indent=1) + ";\n"
