@@ -3,7 +3,7 @@
   The page is a row: the side panel on the left, the map filling the rest.
   Boxes (controls, legend, chart) float on top of the map.
 */
-
+:root { --panel-width: clamp(360px, 30vw, 600px); }   /* change the side panel width here */
 * { box-sizing: border-box; }
 
 html, body {
@@ -18,7 +18,7 @@ body { display: flex; }
 
 /* ---- Side panel ---------------------------------------------------------- */
 #panel {
-  width: 360px;
+  width: var(--panel-width);
   flex-shrink: 0;
   overflow-y: auto;
   padding: 16px 20px;
@@ -34,7 +34,7 @@ body { display: flex; }
 #panel-toggle {
   position: absolute;
   top: 50%;
-  left: 360px;
+  left: var(--panel-width);
   z-index: 10;
   transform: translate(-50%, -50%);
   width: 22px;
