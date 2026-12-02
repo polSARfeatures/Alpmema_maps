@@ -14,7 +14,7 @@ The results presented are obtained on data acquired in 2023, over 9 sites in Aus
 <summary>How are GMUs created?</summary>
 
 <figure>
-  <img src="./images/eCog_workflow.png" width="80%">
+  <img src="./images/eCog_workflow.png" width="100%">
   <figcaption>eCognition workflow for delineation and categorization.</figcaption>
 </figure>
 
