@@ -8,7 +8,7 @@ The results presented are obtained on data acquired in 2023, over 9 sites in Aus
 
 ### Grassland Management Units (GMU) delineation
 
-**PlanetScope** imagery from August and September was used to create the GMUs (the visible polygons), using eCognition Developer. This imagery was also used to categorize the created GMUs between simple grasslands and complex grasslands, which contain sparse woody vegetation.
+**PlanetScope** imagery from August and September was used to create the GMUs (the visible polygons), using eCognition Developer. This imagery was also used to categorize the created GMUs between simple grasslands and complex grasslands, the latter containing sparse woody vegetation.
 
 <details>
 <summary>How are GMUs created?</summary>
@@ -28,12 +28,12 @@ The results presented are obtained on data acquired in 2023, over 9 sites in Aus
 <summary>Event detection</summary>
 
 <figure>
-  <img src="./images/Envelope.png" width="80%">
+  <img src="./images/Envelope.png" width="100%">
   <figcaption>Envelope.</figcaption>
 </figure>
 
 <figure>
-  <img src="./images/Event_Detection.png" width="80%">
+  <img src="./images/Event_Detection.png" width="100%">
   <figcaption>Detection.</figcaption>
 </figure>
 
