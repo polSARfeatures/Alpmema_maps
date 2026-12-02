@@ -406,3 +406,36 @@ def test_own_files_have_version_tag():
     assert sorted(r.split("?")[0] for r in refs) == ["app.js", "colormaps.js", "style.css"]
     versions = {r.split("?v=")[1] if "?v=" in r else None for r in refs}
     assert len(versions) == 1 and None not in versions
+
+
+# --- Chart width: follows the map area, centred, capped ---------------------------
+
+def chart_sizes(page):
+    return page.evaluate("""() => {
+        const main = document.getElementById('main').getBoundingClientRect();
+        const box = document.getElementById('chart-panel').getBoundingClientRect();
+        const plot = document.querySelector('#chart .main-svg').getBoundingClientRect();
+        return {mainLeft: main.left, mainRight: main.right, boxLeft: box.left, boxRight: box.right,
+                boxWidth: box.width, plotWidth: plot.width, chartWidth: document.getElementById('chart').clientWidth};
+    }""")
+
+
+def test_chart_redraws_when_side_panel_collapses(page):
+    page.evaluate("app.showChart(app.state.geojson.features[0].properties.pol_id)")
+    page.click("#panel-toggle")
+    page.wait_for_timeout(800)  # panel animation + redraw
+    s = chart_sizes(page)
+    assert abs(s["plotWidth"] - s["chartWidth"]) <= 2
+
+
+def test_chart_box_centred_and_capped_on_wide_screen(page):
+    page.set_viewport_size({"width": 2560, "height": 1300})
+    page.evaluate("app.showChart(app.state.geojson.features[0].properties.pol_id)")
+    page.click("#panel-toggle")
+    page.wait_for_timeout(800)
+    s = chart_sizes(page)
+    assert s["boxWidth"] <= 1400                     # capped
+    left_gap = s["boxLeft"] - s["mainLeft"]
+    right_gap = s["mainRight"] - s["boxRight"]
+    assert abs(left_gap - right_gap) <= 2            # centred over the map
+    assert abs(s["plotWidth"] - s["chartWidth"]) <= 2

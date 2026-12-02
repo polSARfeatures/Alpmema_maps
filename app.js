@@ -396,6 +396,14 @@ function showChart(polId) {
   }, { responsive: true, displaylogo: false });
 }
 
+// Plotly only redraws by itself when the browser WINDOW changes size. The
+// chart box also changes size when the side panel opens or closes, so we
+// watch the box itself (a ResizeObserver) and ask Plotly to fit it again.
+new ResizeObserver(() => {
+  const chart = document.getElementById("chart");
+  if (chart.data) Plotly.Plots.resize(chart); // only once a chart was drawn
+}).observe(document.getElementById("chart"));
+
 // Click on a polygon -> show its chart. Pointer cursor when hovering one.
 map.on("click", "polygons-fill", (e) => showChart(e.features[0].properties.pol_id));
 map.on("mouseenter", "polygons-fill", () => (map.getCanvas().style.cursor = "pointer"));
