@@ -1,6 +1,6 @@
 # ALPMEMA: Grassland management in Alpine and Caucasus test sites
 
-Mountain grasslands and meadows are important ecosystems, which require regular, low-intensity human management. They are threatened both by underuse, which leads to encroaching by woody vegetation, and by management intensification, which can destroy their unique biodiversity. Funded by the **Biodiversa+** program, ALPMEMA (**ALP**ine mountain hay **ME**adows **MA**nagement) is a research project aiming to identify best management practices over mountain hay meadows. As part of the ALPMEMA project, this portal presents the estimated number of management events and their intensity obtained with satellite imagery over 9 test sites.
+Mountain grasslands and meadows are important ecosystems, which require regular, low-intensity human management. They are threatened both by underuse, which leads to encroaching by woody vegetation, and by management intensification, which can destroy their unique biodiversity. Funded by the **Biodiversa+** program, **ALPMEMA** (**ALP**ine mountain hay **ME**adows **MA**nagement) is a research project aiming to identify best management practices over mountain hay meadows. As part of the ALPMEMA project, this portal presents the estimated number of management events and their intensity obtained with satellite imagery over 9 test sites.
 
 ## Data and methods
 
@@ -13,28 +13,26 @@ The results presented are obtained on data acquired in 2023, over 9 sites in Aus
 <details>
 <summary>How are GMUs created?</summary>
 
+The figure below shows the workflow used to create the GMUs, and categorize them.
 <figure>
   <img src="./images/eCog_workflow.png" width="100%">
-  <figcaption>eCognition workflow for delineation and categorization.</figcaption>
 </figure>
 
 </details>
 
 ### Management intensity
 
-**Harmonized Landsat Sentinel-2 (HLS)** data, merging observations from both HLSL30 (Landsat) and HLSS30 (Sentinel-2) to extract NDVI time-series over the generated grassland management units. We applied topographic correction to the imagery, using the Sun-Canopy-Sensor with Cosine (SCSC) algorithm. We used the approach developed by (Schwieder et al. 2022) to detect and count management events in the time-series.
+**Harmonized Landsat Sentinel-2 (HLS)** data, merging observations from both HLSL30 (Landsat) and HLSS30 (Sentinel-2) on which topographic correction was applied. NDVI time-series are extracted over the generated grassland management units. Management events are detected in the time-series following the approach developed by (Schwieder et al. 2022).
 
 <details>
 <summary>Event detection</summary>
 
 <figure>
   <img src="./images/Envelope.png" width="100%">
-  <figcaption>Envelope.</figcaption>
 </figure>
 
 <figure>
   <img src="./images/Event_Detection.png" width="100%">
-  <figcaption>Detection.</figcaption>
 </figure>
 
 </details>
@@ -63,6 +61,6 @@ Colour maps: Fabio Crameri's
 [Scientific colour maps](https://www.fabiocrameri.ch/colourmaps/):
 Crameri, F. (2018), Geodynamic diagnostics, scientific visualisation and StagLab 3.0, Geosci. Model Dev., 11, 2541-2562, https://doi.org/10.5194/gmd-11-2541-2018
 
-## FundingSoenen, S.A., Peddle, D.R., Coburn, C.A., 2005. SCS+C: a modified Sun-canopy-sensor topographic correction in forested terrain. IEEE Trans. Geosci. Remote Sensing 43, 2148–2159. https://doi.org/10.1109/TGRS.2005.852480
+## Funding
 
 This research was funded by Biodiversa+, the European Biodiversity Partnership under the 2021-2022 BiodivProtect joint call for research proposals, co-funded by the European Commission (GA N°101052342) and with the funding organizations with the funding organizations Innovation Fund Denmark (Innovationsfonden, IFD), Austrian Science Fund (FWF), Deutsche Forschungsgemeinschaft e.V. (German Research Foundation, DFG) and Swedish Research Council for Environment, Agricultural Sciences and Spatial Planning (FORMAS).
