@@ -45,8 +45,8 @@ Click a field to see its NDVI time series; red dotted lines mark the detected ma
 ## Metrics
 
 - **Number of events**: Number of detected management events.
-- **Integral**: Management intensity proxy, which measures the cumulated impact of detected events by estimating the deviation of the time-series compared to the undisturbed phenology created by these events (higher = more intense management).
-- **Biomass ratio**: Total deviation from the undisturbed phenology in the NDVI time-series (lower values indicate more intensive management, and 1 represents a perfectly undisturbed grassland).
+- **Integral**: Management intensity proxy, which measures the cumulated impact of detected events by estimating the deviation of the time-series compared to the undisturbed phenology created by these events (higher = more intense management). Corresponds to the Integral Difference Sum (IDS).
+- **Biomass ratio**: Total deviation from the undisturbed phenology in the NDVI time-series (lower values indicate more intensive management, and 1 represents a perfectly undisturbed grassland). Corresponds to the inverse of the Integral Ratio (IR)
 - **Management activity**: Detected management activity (no activity → diffuse (potential grazing) → intense (detected events)). The diffuse category is estimated from management units without detected events, but with a biomass ratio lower than a threshold.
 
 ## Citations
